@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/Aarklendoia/ha-remi-card/compare/v2.0.1...v2.1.0) (2026-12-17)
+
+
+### Features
+
+* a cel-shaded Remi, closer to the real one ([#9](https://github.com/Aarklendoia/ha-remi-card/issues/9)) ([a57ccc6](https://github.com/Aarklendoia/ha-remi-card/commit/a57ccc62498b2a8d98272f0ed8ac0933932467f8))
+
 ## [2.0.1](https://github.com/Aarklendoia/ha-remi-card/compare/v2.0.0...v2.0.1) (2026-12-17)
 
 
