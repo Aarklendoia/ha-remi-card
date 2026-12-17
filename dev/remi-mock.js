@@ -1,4 +1,5 @@
-// Test bench of the Remi card, with a made-up Remi. URL options: dark, lang=fr, color=yellow|blue|grey|red, image=<url>.
+// Test bench of the Remi card, with a made-up Remi. URL options: dark, lang=fr, color=yellow|blue|grey|red, image=<url>,
+// holiday (today is a public holiday), noworkday (no Workday sensor), workday=unavailable.
 import "../dist/ha-remi-card.js";
 const q = new URLSearchParams(location.search);
 document.documentElement.classList.toggle("dark", q.has("dark"));
@@ -39,12 +40,12 @@ alarm("Awake weekdays", "07:00", ["mon", "tue", "wed", "thu", "fri"], "Awake");
 alarm("Get up weekdays", "07:15", ["mon", "tue", "wed", "thu", "fri"], "Smiley", 28);
 alarm("Wake-up weekend", "07:30", ["sat", "sun"], "Semi-Awake");
 alarm("Get up weekend", "08:00", ["sat", "sun"], "Smiley");
-// A Workday sensor, and the automation the card keeps for public holidays.
-states["binary_sensor.workday_sensor"] = { entity_id: "binary_sensor.workday_sensor", state: "on", attributes: { friendly_name: "Workday Sensor" }, last_changed: "" };
-entities["binary_sensor.workday_sensor"] = { entity_id: "binary_sensor.workday_sensor", platform: "workday" };
-const automations = (window.automations = {
-  remi_card_days_off_remi: { variables: { programmes: [`switch.${P}_get_up_weekdays`] }, actions: [{ target: { entity_id: "binary_sensor.workday_sensor" } }] },
-});
+// A Workday sensor, and the automations the card writes.
+if (!q.has("noworkday")) {
+  states["binary_sensor.workday_sensor"] = { entity_id: "binary_sensor.workday_sensor", state: q.get("workday") ?? (q.has("holiday") ? "off" : "on"), attributes: { friendly_name: "Workday Sensor" }, last_changed: "" };
+  entities["binary_sensor.workday_sensor"] = { entity_id: "binary_sensor.workday_sensor", platform: "workday" };
+}
+const automations = (window.automations = {});
 alarm("Nap", "13:30", ["wed"], "Sleepy", 0, false);
 
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -64,8 +65,7 @@ const hass = {
   },
   async callService(domain, service, data, target, _notify, returnResponse) {
     calls.push([domain, service, data, target]);
-    // A day off on Christmas Day.
-    if (service === "check_date") return { response: { [target.entity_id]: { workday: !data.check_date.endsWith("-12-25") } } };
+    if (service === "check_date") return { response: { [target.entity_id]: { workday: !q.has("holiday") } } };
     const id = target?.entity_id;
     if (service === "toggle") states[id] = { ...states[id], state: states[id].state === "on" ? "off" : "on" };
     if (service === "set_value") states[id] = { ...states[id], state: String(data.value) };
@@ -74,11 +74,12 @@ const hass = {
       if (id.endsWith("_clock_face")) states[`sensor.${P}_current_face`].state = data.option;
     }
     if (service === "create_alarm") alarm(data.name, data.time, data.repeat.map((d) => DAYS[d]), FACE[data.face_define], data.volume, data.enabled);
+    if (service === "turn_on" || service === "turn_off") states[id] = { ...states[id], state: service === "turn_on" ? "on" : "off" };
     if (service === "update_alarm" || service === "delete_alarm") {
       const t = byEvent(data.event_id), sw = Object.values(states).find((s) => s.entity_id.startsWith("switch.") && t.attributes.friendly_name.endsWith(s.attributes.friendly_name.slice(name("").length)));
       if (service === "delete_alarm") for (const e of [t, sw]) { delete states[e.entity_id]; delete entities[e.entity_id]; }
       else {
-        states[sw.entity_id] = { ...sw, state: data.enabled ? "on" : "off", attributes: { ...sw.attributes, time: data.time, recurrence: data.repeat.map((d) => DAYS[d]), face: FACE[data.face_define], volume: data.volume } };
+        states[sw.entity_id] = { ...sw, state: data.enabled ? "on" : "off", attributes: { ...sw.attributes, time: data.time, recurrence: data.repeat ? data.repeat.map((d) => DAYS[d]) : sw.attributes.recurrence, face: FACE[data.face_define], volume: data.volume } };
         states[t.entity_id] = { ...t, state: `${data.time}:00` };
       }
     }
