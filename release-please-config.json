@@ -3,14 +3,20 @@
   "packages": {
     ".": {
       "release-type": "node",
-      "package-name": "ha-lifelike-cards",
+      "package-name": "ha-remi-card",
       "include-component-in-tag": false,
       "changelog-path": "CHANGELOG.md",
       "initial-version": "0.1.0",
       "bump-minor-pre-major": true,
       "draft": true,
       "force-tag-creation": true,
-      "extra-files": [{ "type": "generic", "path": "src/index.ts" }]
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "src/index.ts"
+        }
+      ],
+      "bootstrap-sha": "5dd9735deb6134f83e53f36a77b10c9097c2264c"
     }
   }
 }

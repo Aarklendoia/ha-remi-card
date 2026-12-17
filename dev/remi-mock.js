@@ -1,5 +1,5 @@
 // Test bench of the Remi card, with a made-up Remi. URL options: dark, lang=fr, color=yellow|blue|grey|red, image=<url>.
-import "../dist/ha-lifelike-cards.js";
+import "../dist/ha-remi-card.js";
 const q = new URLSearchParams(location.search);
 document.documentElement.classList.toggle("dark", q.has("dark"));
 customElements.define("ha-card", class extends HTMLElement {

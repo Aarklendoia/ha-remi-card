@@ -15,7 +15,7 @@ interface RemiCardConfig {
   name?: string;
   /** The Remi's colour, for the drawing. */
   color?: "yellow" | "blue" | "grey" | "red";
-  /** A picture of the Remi instead of the drawing, e.g. /local/lifelike-cards/remi.png. */
+  /** A picture of the Remi instead of the drawing, e.g. /local/ha-remi-card/remi.png. */
   image?: string;
 }
 
@@ -389,4 +389,4 @@ export class RemiCard extends LitElement {
 
 declare global { interface HTMLElementTagNameMap { "lifelike-remi-card": RemiCard } }
 
-registerCard("lifelike-remi-card", "Sleep trainer (Lifelike)", "A Remi night light: its face now, the week's programmes, and their settings.");
+registerCard("lifelike-remi-card", "Remi sleep trainer", "A Remi night light: its face now, the week's programmes, and their settings.");

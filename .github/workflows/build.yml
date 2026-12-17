@@ -18,5 +18,5 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:
-          name: ha-lifelike-cards
-          path: dist/ha-lifelike-cards.js
+          name: ha-remi-card
+          path: dist/ha-remi-card.js

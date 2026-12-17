@@ -1,9 +1,9 @@
 {
-  "name": "ha-lifelike-cards",
+  "name": "ha-remi-card",
   "version": "0.16.1",
-  "description": "Home Assistant dashboard cards that look like your actual devices",
+  "description": "Home Assistant card for UrbanHello's Remi sleep trainer: its face, the week's programmes and their settings",
   "type": "module",
-  "main": "dist/ha-lifelike-cards.js",
+  "main": "dist/ha-remi-card.js",
   "scripts": {
     "build": "rollup -c",
     "watch": "rollup -c -w",
@@ -12,14 +12,12 @@
   },
   "license": "MIT",
   "dependencies": {
-    "lit": "^3.3.3",
-    "three": "^0.187.0"
+    "lit": "^3.3.3"
   },
   "devDependencies": {
     "@mdi/js": "^7.4.47",
     "@rollup/plugin-node-resolve": "^16.1.0",
     "@rollup/plugin-terser": "^1.1.0",
-    "@types/three": "^0.187.0",
     "esbuild": "^0.28.2",
     "rollup": "^4.71.1",
     "rollup-plugin-esbuild": "^6.2.1",
