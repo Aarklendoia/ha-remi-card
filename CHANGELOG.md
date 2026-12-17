@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/Aarklendoia/ha-remi-card/compare/v1.0.0...v2.0.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* dashboards need type: custom:remi-card.
+
+### Code Refactoring
+
+* drop the lifelike prefix ([#3](https://github.com/Aarklendoia/ha-remi-card/issues/3)) ([802f97a](https://github.com/Aarklendoia/ha-remi-card/commit/802f97a31a8cf993a52df949fbf146f1d0f540c2)), refs [#2](https://github.com/Aarklendoia/ha-remi-card/issues/2)
+
 ## [1.0.0](https://github.com/Aarklendoia/ha-remi-card/compare/v0.16.1...v1.0.0) (2026-12-17)
 
 
