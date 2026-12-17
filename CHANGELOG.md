@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/Aarklendoia/ha-remi-card/compare/v2.1.0...v2.2.0) (2026-12-17)
+
+
+### Features
+
+* skip programmes on public holidays ([#12](https://github.com/Aarklendoia/ha-remi-card/issues/12)) ([4594272](https://github.com/Aarklendoia/ha-remi-card/commit/45942725c7cad47fa37ea1c22927399d08f9327b)), refs [#11](https://github.com/Aarklendoia/ha-remi-card/issues/11)
+
 ## [2.1.0](https://github.com/Aarklendoia/ha-remi-card/compare/v2.0.1...v2.1.0) (2026-12-17)
 
 
