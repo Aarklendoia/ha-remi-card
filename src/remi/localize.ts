@@ -44,10 +44,14 @@ const en = {
   cfg_color: "Colour",
   cfg_image: "Picture (e.g. /local/remi.png)",
   cfg_workday: "Public holidays (Workday sensor)",
-  days_off: "Not on public holidays",
-  days_off_hint: "{sensor} is asked at noon about the next day.",
-  days_off_alias: "{name}: not on public holidays",
-  days_off_description: "Written by the Remi card: at noon, switches these programmes off when tomorrow is not a working day, back on otherwise.",
+  holiday: "Holiday",
+  holiday_short: "Hol.",
+  holiday_hint: "On a public holiday, the Remi plays the programmes ticked Holiday, and only those.",
+  holiday_needs_workday: "For public holidays, add the Workday integration.",
+  holiday_today: "Today is a public holiday: the Remi plays the Holiday programmes.",
+  holiday_unavailable: "The public holiday sensor is unavailable: the Remi keeps its usual week.",
+  holiday_alias: "{name}: public holidays",
+  holiday_description: "Written by the Remi card: each night, on a public holiday, the Remi gets the programmes ticked Holiday; any other day, or without an answer from the Workday sensor, its usual week.",
 };
 type Key = keyof typeof en;
 
@@ -95,10 +99,14 @@ const fr: Record<Key, string> = {
   cfg_color: "Couleur",
   cfg_image: "Photo (ex. /local/remi.png)",
   cfg_workday: "Jours fériés (capteur Workday)",
-  days_off: "Pas les jours fériés",
-  days_off_hint: "{sensor} est consulté à midi pour le lendemain.",
-  days_off_alias: "{name} : pas les jours fériés",
-  days_off_description: "Écrite par la carte Rémi : à midi, coupe ces programmes si demain n'est pas un jour travaillé, les remet sinon.",
+  holiday: "Férié",
+  holiday_short: "Férié",
+  holiday_hint: "Un jour férié, le Rémi joue les programmes cochés Férié, et eux seuls.",
+  holiday_needs_workday: "Pour les jours fériés, ajoute l'intégration Workday (jour ouvré).",
+  holiday_today: "Aujourd'hui est férié : le Rémi joue les programmes Férié.",
+  holiday_unavailable: "Le capteur des jours fériés est indisponible : le Rémi garde sa semaine habituelle.",
+  holiday_alias: "{name} : jours fériés",
+  holiday_description: "Écrite par la carte Rémi : chaque nuit, un jour férié, le Rémi reçoit les programmes cochés Férié ; les autres jours, ou sans réponse du capteur Workday, sa semaine habituelle.",
 };
 
 export type { Key };
