@@ -313,12 +313,10 @@ export class RemiCard extends LitElement {
     const now = new Date(), h = now.getHours(), m = String(now.getMinutes()).padStart(2, "0");
     const time = clockFormat === "12h" ? `${h % 12 || 12}:${m}` : `${String(h).padStart(2, "0")}:${m}`;
     const dome = "M21 132 L24 62 C25 26 44 12 70 12 C96 12 115 26 116 62 L119 132 Z";
-    return html`<svg viewBox="0 0 140 156" aria-hidden="true">
+    return html`<svg viewBox="0 0 140 144" aria-hidden="true">
       <defs>
         <clipPath id="dome"><path d=${dome}></path></clipPath>
       </defs>
-      ${lit ? svg`<circle cx="70" cy="76" r="66" style=${`fill:${FACE_COLOR[f]};opacity:0.16`}></circle>` : nothing}
-      <ellipse cx="70" cy="147" rx="56" ry="5" class="shadow"></ellipse>
       <rect x="17" y="128" width="106" height="13" rx="5" class="base"></rect>
       <path d=${dome} style=${`fill:${body}`}></path>
       <g clip-path="url(#dome)">
@@ -344,7 +342,6 @@ export class RemiCard extends LitElement {
     .device { width: 110px; flex: none; }
     .device svg, .device img { width: 100%; display: block; }
     .device img { object-fit: contain; max-height: 130px; }
-    .shadow { fill: rgba(0, 0, 0, 0.18); }
     .base { fill: #e4e7ea; }
     .outline { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
     .clock { font: 700 15px ui-monospace, "Roboto Mono", monospace; letter-spacing: 1px; text-anchor: middle; }
