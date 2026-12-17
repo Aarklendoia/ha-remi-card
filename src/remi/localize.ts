@@ -43,6 +43,11 @@ const en = {
   cfg_name: "Name",
   cfg_color: "Colour",
   cfg_image: "Picture (e.g. /local/remi.png)",
+  cfg_workday: "Public holidays (Workday sensor)",
+  days_off: "Not on public holidays",
+  days_off_hint: "{sensor} is asked at noon about the next day.",
+  days_off_alias: "{name}: not on public holidays",
+  days_off_description: "Written by the Remi card: at noon, switches these programmes off when tomorrow is not a working day, back on otherwise.",
 };
 type Key = keyof typeof en;
 
@@ -89,6 +94,11 @@ const fr: Record<Key, string> = {
   cfg_name: "Nom",
   cfg_color: "Couleur",
   cfg_image: "Photo (ex. /local/remi.png)",
+  cfg_workday: "Jours fériés (capteur Workday)",
+  days_off: "Pas les jours fériés",
+  days_off_hint: "{sensor} est consulté à midi pour le lendemain.",
+  days_off_alias: "{name} : pas les jours fériés",
+  days_off_description: "Écrite par la carte Rémi : à midi, coupe ces programmes si demain n'est pas un jour travaillé, les remet sinon.",
 };
 
 export type { Key };
