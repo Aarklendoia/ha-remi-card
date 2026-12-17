@@ -68,7 +68,7 @@ const hass = {
     card.hass = { ...hass, states: { ...states }, entities: { ...entities } };
   },
 };
-const card = (window.card = document.createElement("lifelike-remi-card"));
-card.setConfig({ type: "custom:lifelike-remi-card", color: q.get("color") ?? "blue", ...(q.get("image") ? { image: q.get("image") } : {}) });
+const card = (window.card = document.createElement("remi-card"));
+card.setConfig({ type: "custom:remi-card", color: q.get("color") ?? "blue", ...(q.get("image") ? { image: q.get("image") } : {}) });
 card.hass = hass;
 document.body.append(card);
