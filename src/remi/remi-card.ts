@@ -304,7 +304,7 @@ export class RemiCard extends LitElement {
   /** A stylised night light in the Remi's colour, its screen showing the face. Not the maker's artwork. */
   /**
    * The Remi drawn in cel shading: its dome in flat colour, one hard shadow and one hard highlight, a dark outline,
-   * and the face and clock lit on the shell as on the real one.
+   * and the face and clock lit in white on the shell as on the real one.
    */
   private drawRemi(f: Face, clockFormat?: string) {
     const body = BODY[this.config!.color ?? "blue"] ?? BODY.blue;
@@ -315,12 +315,6 @@ export class RemiCard extends LitElement {
     const dome = "M21 132 L24 62 C25 26 44 12 70 12 C96 12 115 26 116 62 L119 132 Z";
     return html`<svg viewBox="0 0 140 156" aria-hidden="true">
       <defs>
-        <filter id="lit" x="-30%" y="-30%" width="160%" height="160%">
-          <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="wide"></feMorphology>
-          <feFlood flood-color=${FACE_COLOR[f]}></feFlood>
-          <feComposite in2="wide" operator="in"></feComposite>
-          <feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
-        </filter>
         <clipPath id="dome"><path d=${dome}></path></clipPath>
       </defs>
       ${lit ? svg`<circle cx="70" cy="76" r="66" style=${`fill:${FACE_COLOR[f]};opacity:0.16`}></circle>` : nothing}
@@ -333,7 +327,7 @@ export class RemiCard extends LitElement {
       </g>
       <path d=${dome} class="outline" style=${`stroke:${mix("#000", 50)}`}></path>
       <rect x="17" y="128" width="106" height="13" rx="5" class="outline" style=${`stroke:${mix("#000", 50)}`}></rect>
-      <g filter=${lit ? "url(#lit)" : ""}>${this.face(f, 70, 66, 44, lit ? "#fff" : mix("#000", 30))}</g>
+      ${this.face(f, 70, 66, 44, lit ? "#fff" : mix("#000", 30))}
       <text x="70" y="117" class="clock" style=${lit ? "fill:#fff" : `fill:${mix("#000", 30)}`}>${time}</text>
     </svg>`;
   }
