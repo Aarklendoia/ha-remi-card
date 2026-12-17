@@ -18,7 +18,7 @@ This project is not affiliated with UrbanHello; the drawing is the card's own.
 ## Configuration
 
 ```yaml
-type: custom:lifelike-remi-card
+type: custom:remi-card
 device: Remi Bedroom   # optional: the Remi's device name or id, when there are several
 name: Bedroom          # optional: the device's name otherwise
 color: blue            # yellow, blue (default), grey or red: the drawing's colour
@@ -45,4 +45,4 @@ npm run typecheck && npm test && npm run build
 `dev/remi.html` is a test bench that runs without Home Assistant (`python3 -m http.server`, then `/dev/remi.html`),
 with a made-up Remi (`?dark`, `?lang=fr`, `?color=yellow`, `?image=<url>`). The screenshots above come from it.
 
-This card started in [ha-lifelike-cards](https://github.com/Aarklendoia/ha-lifelike-cards), now [ha-roborock-card](https://github.com/Aarklendoia/ha-roborock-card); its history came along.
+This card started in [ha-roborock-card](https://github.com/Aarklendoia/ha-roborock-card), which held three cards; its history came along.

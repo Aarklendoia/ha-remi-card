@@ -27,7 +27,7 @@ const FACE_COLOR: Record<Face, string> = { Sleepy: "#5c6bc0", "Semi-Awake": "#f0
 /** A programme as Home Assistant shows it: its switch, its time entity and the alarm's id. */
 interface Found extends Programme { switchId: string; timeId?: string; eventId?: string; brightness: number }
 
-@customElement("lifelike-remi-card")
+@customElement("remi-card")
 export class RemiCard extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config?: RemiCardConfig;
@@ -51,7 +51,7 @@ export class RemiCard extends LitElement {
     };
   }
 
-  setConfig(config: RemiCardConfig) { this.config = config ?? { type: "custom:lifelike-remi-card" }; }
+  setConfig(config: RemiCardConfig) { this.config = config ?? { type: "custom:remi-card" }; }
   getCardSize() { return 8; }
   getGridOptions() { return { columns: 12, min_columns: 6 }; }
 
@@ -387,6 +387,6 @@ export class RemiCard extends LitElement {
   `];
 }
 
-declare global { interface HTMLElementTagNameMap { "lifelike-remi-card": RemiCard } }
+declare global { interface HTMLElementTagNameMap { "remi-card": RemiCard } }
 
-registerCard("lifelike-remi-card", "Remi sleep trainer", "A Remi night light: its face now, the week's programmes, and their settings.");
+registerCard("remi-card", "Remi sleep trainer", "A Remi night light: its face now, the week's programmes, and their settings.");
