@@ -1,6 +1,6 @@
 {
   "name": "ha-remi-card",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Home Assistant card for UrbanHello's Remi sleep trainer: its face, the week's programmes and their settings",
   "type": "module",
   "main": "dist/ha-remi-card.js",
