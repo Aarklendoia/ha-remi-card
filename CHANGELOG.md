@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.0](https://github.com/Aarklendoia/ha-remi-card/compare/v2.2.0...v2.3.0) (2026-12-17)
+
+
+### Features
+
+* public holidays play the Holiday programmes ([41101aa](https://github.com/Aarklendoia/ha-remi-card/commit/41101aaf0a5e46fea42ed411c3e949e67a195040)), refs [#14](https://github.com/Aarklendoia/ha-remi-card/issues/14)
+* public holidays play their own programmes ([#15](https://github.com/Aarklendoia/ha-remi-card/issues/15)) ([41101aa](https://github.com/Aarklendoia/ha-remi-card/commit/41101aaf0a5e46fea42ed411c3e949e67a195040))
+
 ## [2.2.0](https://github.com/Aarklendoia/ha-remi-card/compare/v2.1.0...v2.2.0) (2026-12-17)
 
 
