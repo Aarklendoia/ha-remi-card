@@ -20,7 +20,7 @@ interface RemiCardConfig {
 }
 
 /** The body colours of the drawing, close to the four Remi colours. */
-const BODY = { yellow: "#f2c94c", blue: "#6fb3dc", grey: "#a7adb5", red: "#e57373" };
+const BODY = { yellow: "#f6c744", blue: "#2ab3c4", grey: "#9ea7ad", red: "#e8545a" };
 /** A colour per face, for the week and the face buttons. */
 /** The features of a face drawn on a coloured disc. */
 const INK = "#1a1a1a";
@@ -156,7 +156,7 @@ export class RemiCard extends LitElement {
         ${(e.attributes.options as string[]).map((o) => html`<option .selected=${o === e.state} value=${o}>${label(this.hass!, e, o)}</option>`)}</select></label>` : nothing;
     return html`
       <div class="hero">
-        <div class="device">${this.config!.image ? html`<img src=${this.config!.image} alt="" />` : this.drawRemi(face ?? "Off")}</div>
+        <div class="device">${this.config!.image ? html`<img src=${this.config!.image} alt="" />` : this.drawRemi(face ?? "Off", r.clock?.state)}</div>
         <div class="status">
           <div class="facename" style=${`color:${FACE_COLOR[face ?? "Off"]}`}>${face ? this.t(`face_${face}` as Key) : "—"}</div>
           <div class="muted">${nextLine}</div>
@@ -302,19 +302,34 @@ export class RemiCard extends LitElement {
   }
 
   /** A stylised night light in the Remi's colour, its screen showing the face. Not the maker's artwork. */
-  private drawRemi(f: Face) {
+  /**
+   * The Remi drawn in cel shading: its dome in flat colour, one hard shadow and one hard highlight, a dark outline,
+   * and the face and clock lit in white on the shell as on the real one.
+   */
+  private drawRemi(f: Face, clockFormat?: string) {
     const body = BODY[this.config!.color ?? "blue"] ?? BODY.blue;
     const lit = f !== "Off";
-    return html`<svg viewBox="0 0 140 150" aria-hidden="true">
-      <defs><radialGradient id="glow"><stop offset="0" stop-color=${FACE_COLOR[f]} stop-opacity="0.35"></stop><stop offset="1" stop-color=${FACE_COLOR[f]} stop-opacity="0"></stop></radialGradient></defs>
-      ${lit ? svg`<circle cx="70" cy="66" r="70" fill="url(#glow)"></circle>` : nothing}
-      <ellipse cx="70" cy="142" rx="46" ry="5" class="shadow"></ellipse>
-      <path d="M70 12 C112 12 126 44 126 82 C126 118 104 138 70 138 C36 138 14 118 14 82 C14 44 28 12 70 12 Z" style=${`fill:${body}`}></path>
-      <path d="M70 12 C112 12 126 44 126 82 C126 118 104 138 70 138" class="shade"></path>
-      <circle cx="70" cy="72" r="38" class="screen"></circle>
-      ${this.face(f, 70, 74, 34, lit ? FACE_COLOR[f] : "#555")}
+    const mix = (c: string, p: number) => `color-mix(in srgb, ${body} ${100 - p}%, ${c})`;
+    const now = new Date(), h = now.getHours(), m = String(now.getMinutes()).padStart(2, "0");
+    const time = clockFormat === "12h" ? `${h % 12 || 12}:${m}` : `${String(h).padStart(2, "0")}:${m}`;
+    const dome = "M21 132 L24 62 C25 26 44 12 70 12 C96 12 115 26 116 62 L119 132 Z";
+    return html`<svg viewBox="0 0 140 144" aria-hidden="true">
+      <defs>
+        <clipPath id="dome"><path d=${dome}></path></clipPath>
+      </defs>
+      <rect x="17" y="128" width="106" height="13" rx="5" class="base"></rect>
+      <path d=${dome} style=${`fill:${body}`}></path>
+      <g clip-path="url(#dome)">
+        <path d="M88 13 C108 20 115 36 116 62 L119 132 L96 132 C102 106 104 80 101 54 C99 36 95 22 88 13 Z" style=${`fill:${mix("#000", 22)}`}></path>
+        <path d="M34 30 C42 19 55 15 67 15 C53 21 43 31 38 46 C34 42 32 36 34 30 Z" style=${`fill:${mix("#fff", 60)}`}></path>
+      </g>
+      <path d=${dome} class="outline" style=${`stroke:${mix("#000", 50)}`}></path>
+      <rect x="17" y="128" width="106" height="13" rx="5" class="outline" style=${`stroke:${mix("#000", 50)}`}></rect>
+      ${this.face(f, 70, 66, 44, lit ? "#fff" : mix("#000", 30))}
+      <text x="70" y="117" class="clock" style=${lit ? "fill:#fff" : `fill:${mix("#000", 30)}`}>${time}</text>
     </svg>`;
   }
+
 
   static styles = [baseStyles, css`
     .empty { padding: 8px; }
@@ -327,9 +342,9 @@ export class RemiCard extends LitElement {
     .device { width: 110px; flex: none; }
     .device svg, .device img { width: 100%; display: block; }
     .device img { object-fit: contain; max-height: 130px; }
-    .shadow { fill: rgba(0, 0, 0, 0.18); }
-    .shade { fill: none; stroke: rgba(0, 0, 0, 0.12); stroke-width: 6; }
-    .screen { fill: #1c2027; }
+    .base { fill: #e4e7ea; }
+    .outline { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+    .clock { font: 700 15px ui-monospace, "Roboto Mono", monospace; letter-spacing: 1px; text-anchor: middle; }
     .facename { font-size: 24px; font-weight: 700; }
     .label { font-size: 13px; color: var(--secondary-text-color); margin: 10px 0 6px; }
     .faces { display: flex; gap: 6px; flex-wrap: wrap; }
