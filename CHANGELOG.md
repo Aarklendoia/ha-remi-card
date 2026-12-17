@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/Aarklendoia/ha-remi-card/compare/v2.0.0...v2.0.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* brighter colours ([#6](https://github.com/Aarklendoia/ha-remi-card/issues/6)) ([8f4da8b](https://github.com/Aarklendoia/ha-remi-card/commit/8f4da8b6e29fe9eef67010e7112df7e8f92ed1fd)), refs [#5](https://github.com/Aarklendoia/ha-remi-card/issues/5)
+
 ## [2.0.0](https://github.com/Aarklendoia/ha-remi-card/compare/v1.0.0...v2.0.0) (2026-12-17)
 
 
