@@ -22,7 +22,9 @@ interface RemiCardConfig {
 /** The body colours of the drawing, close to the four Remi colours. */
 const BODY = { yellow: "#f2c94c", blue: "#6fb3dc", grey: "#a7adb5", red: "#e57373" };
 /** A colour per face, for the week and the face buttons. */
-const FACE_COLOR: Record<Face, string> = { Sleepy: "#5c6bc0", "Semi-Awake": "#f0a030", Awake: "#e8b400", Smiley: "#43a067", Off: "#9aa0a6" };
+/** The features of a face drawn on a coloured disc. */
+const INK = "#1a1a1a";
+const FACE_COLOR: Record<Face, string> = { Sleepy: "#7c4dff", "Semi-Awake": "#ff6d00", Awake: "#ffc400", Smiley: "#00c853", Off: "#90a4ae" };
 
 /** A programme as Home Assistant shows it: its switch, its time entity and the alarm's id. */
 interface Found extends Programme { switchId: string; timeId?: string; eventId?: string; brightness: number }
@@ -295,8 +297,8 @@ export class RemiCard extends LitElement {
 
   private mini(f: Face): TemplateResult {
     return html`<svg viewBox="0 0 32 32" class="mini" aria-hidden="true">
-      <circle cx="16" cy="16" r="15" style=${`fill:color-mix(in srgb, ${FACE_COLOR[f]} 18%, transparent)`}></circle>
-      ${f === "Off" ? svg`<path d="M10 16 L22 16" style=${`stroke:${FACE_COLOR.Off};stroke-width:2;stroke-linecap:round`}></path>` : this.face(f, 16, 17, 14)}</svg>`;
+      <circle cx="16" cy="16" r="15" style=${`fill:${FACE_COLOR[f]}`}></circle>
+      ${f === "Off" ? svg`<path d="M10 16 L22 16" style=${`stroke:${INK};stroke-width:2;stroke-linecap:round`}></path>` : this.face(f, 16, 17, 14, INK)}</svg>`;
   }
 
   /** A stylised night light in the Remi's colour, its screen showing the face. Not the maker's artwork. */
@@ -350,10 +352,9 @@ export class RemiCard extends LitElement {
     .scale span:last-child { transform: translateX(-100%); }
     .day { font-size: 13px; color: var(--secondary-text-color); text-transform: capitalize; }
     .track { position: relative; height: 22px; border-radius: 7px; background: var(--mc-soft); overflow: visible; }
-    .band { position: absolute; top: 3px; bottom: 3px; opacity: 0.75; }
+    .band { position: absolute; top: 3px; bottom: 3px; }
     .band:first-child { border-radius: 5px 0 0 5px; }
-    .band.off { opacity: 0.25; }
-    .band.day { opacity: 0.4; }
+    .band.off { opacity: 0.35; }
     .nowline { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--primary-text-color); border-radius: 1px; }
     .mark { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; padding: 0; border-radius: 50%; border: 2px solid var(--card-background-color); background: var(--c); cursor: pointer; }
     .mark.disabled { background: var(--card-background-color); border-color: var(--c); }
