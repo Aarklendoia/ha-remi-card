@@ -13,6 +13,7 @@ This project is not affiliated with UrbanHello; the drawing is the card's own.
 - **Its face now**, drawn on a night light in your Remi's colour (or your own picture), with the next change: "Next: Wake-up at 6:45". Five buttons change the face right away.
 - **The week at a glance**: a row per night, noon to noon, coloured with the face the Remi shows at each hour: asleep, half awake, awake. Each programme is a dot; a hollow one is switched off. A line marks the time now.
 - **The programmes**: each with its time, name, days and an on/off switch. Tap one to set its name, time, days, face and volume, or delete it; add new ones (a Wednesday nap…). The light level and length of a programme are shown, but only the Remi app can change them.
+- **Not on public holidays**: tick it on a programme (a school-day wake-up…) and the card writes an automation that asks a [Workday](https://www.home-assistant.io/integrations/workday/) sensor every day at noon whether tomorrow is a working day, then switches those programmes off for the holiday and back on after it. A small calendar marks them in the list. It needs a Workday sensor, and an admin to tick it.
 - **The settings you touch often**: night light and volume, and under "More settings" the noise alert, the music mode and the clock format. The room's temperature in the corner.
 
 ## Configuration
@@ -23,13 +24,15 @@ device: Remi Bedroom   # optional: the Remi's device name or id, when there are 
 name: Bedroom          # optional: the device's name otherwise
 color: blue            # yellow, blue (default), grey or red: the drawing's colour
 image: /local/ha-remi-card/remi.png   # optional: your own picture instead of the drawing
+workday: binary_sensor.workday_sensor # optional: the Workday sensor for public holidays, when there are several
 ```
 
 The card is available in English and French, and follows your Home Assistant language.
 
 ## Requirements
 
-- the [**UrbanHello Remi (unofficial)**](https://github.com/timoa/ha-remi) integration: the card finds the Remi from its entities.
+- the [**UrbanHello Remi (unofficial)**](https://github.com/timoa/ha-remi) integration: the card finds the Remi from its entities;
+- optional, for public holidays: the [**Workday**](https://www.home-assistant.io/integrations/workday/) integration. Days you add to it (a bridge day…) count as holidays too.
 
 ## Installation
 

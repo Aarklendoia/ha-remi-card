@@ -3,7 +3,8 @@ import { customElement, property, state } from "lit/decorators.js";
 import { baseStyles } from "../core/styles";
 import { known, label, moreInfo, num, registerCard, type HassEntity, type HomeAssistant } from "../core/ha";
 import { language, translate, type Key } from "./localize";
-import { mdiDeleteOutline, mdiPlus, mdiThermometer } from "@mdi/js";
+import { mdiCalendarRemove, mdiDeleteOutline, mdiPlus, mdiThermometer } from "@mdi/js";
+import { daysOffAutomation, daysOffId, readDaysOff, withProgramme } from "./days-off";
 import { DAYS, FACES, FACE_DEFINE, bands, next, toHHMM, toMinute, toRepeat, weekMinute, type Day, type Face, type Programme } from "./schedule";
 
 const DOMAIN = "urbanhello_remi_unofficial";
@@ -17,6 +18,8 @@ interface RemiCardConfig {
   color?: "yellow" | "blue" | "grey" | "red";
   /** A picture of the Remi instead of the drawing, e.g. /local/ha-remi-card/remi.png. */
   image?: string;
+  /** The Workday sensor that says which days are public holidays, when there are several. */
+  workday?: string;
 }
 
 /** The body colours of the drawing, close to the four Remi colours. */
@@ -38,6 +41,11 @@ export class RemiCard extends LitElement {
   @state() private draft?: Programme;
   @state() private confirmDelete = false;
   @state() private busy = false;
+  /** In the editor: skip the programme on public holidays. */
+  @state() private draftSkip = false;
+  /** The switches of the programmes skipped on public holidays; undefined until read. */
+  @state() private daysOff?: string[];
+  private daysOffFor?: string;
 
   static getStubConfig() { return {}; }
 
@@ -48,6 +56,7 @@ export class RemiCard extends LitElement {
         { name: "name", selector: { text: {} } },
         { name: "color", selector: { select: { mode: "dropdown", options: ["yellow", "blue", "grey", "red"] } } },
         { name: "image", selector: { text: {} } },
+        { name: "workday", selector: { entity: { domain: "binary_sensor", integration: "workday" } } },
       ],
       computeLabel: (s: { name: string }) => translate(language((document.querySelector("home-assistant") as any)?.hass), `cfg_${s.name}` as Key),
     };
@@ -71,7 +80,7 @@ export class RemiCard extends LitElement {
     const states = mine.filter((e) => e.device_id === device).map((e) => h.states[e.entity_id]).filter(Boolean);
     const pick = (domain: string, suffix: string) => states.find((s) => s.entity_id.startsWith(`${domain}.`) && s.entity_id.endsWith(suffix));
     return {
-      deviceName,
+      device, deviceName,
       faceSelect: pick("select", "_clock_face"), face: pick("sensor", "_current_face"), temperature: pick("sensor", "_temperature"),
       brightness: pick("number", "_brightness"), volume: pick("number", "_volume"), noise: pick("number", "_noise_alert_threshold"),
       music: pick("select", "_music_mode"), clock: pick("select", "_clock_format"),
@@ -102,6 +111,60 @@ export class RemiCard extends LitElement {
         };
       })
       .sort((a, b) => a.minute - b.minute || a.name.localeCompare(b.name));
+  }
+
+  /** The Workday sensor: the one set, or the first there is. */
+  private get workday() {
+    const h = this.hass!;
+    return this.config!.workday
+      ?? Object.values(h.entities ?? {}).find((e) => e.platform === "workday" && e.entity_id.startsWith("binary_sensor."))?.entity_id;
+  }
+
+  /** Skipping public holidays takes a Workday sensor, and an admin to write the automation. */
+  private get canSkip() { return !!this.hass?.user?.is_admin && !!this.hass.callApi && !!this.workday; }
+
+  protected updated() {
+    const device = this.hass && this.config && this.canSkip ? this.remi?.device : undefined;
+    if (device && this.daysOffFor !== device) {
+      this.daysOffFor = device;
+      this.hass!.callApi!("GET", `config/automation/config/${daysOffId(device)}`)
+        .then((c) => (this.daysOff = readDaysOff(c)?.programmes ?? []))
+        // None yet.
+        .catch(() => (this.daysOff = []));
+    }
+  }
+
+  /** Write the automation with this programme added or taken off, or delete it when no programme is left. */
+  private async setDaysOff(device: string, deviceName: string, switchId: string, on: boolean) {
+    const list = withProgramme(this.daysOff ?? [], switchId, on), id = daysOffId(device), hass = this.hass!;
+    if (list.length) {
+      const workday = this.workday!;
+      await hass.callApi!("POST", `config/automation/config/${id}`,
+        daysOffAutomation({ workday, programmes: list }, this.t("days_off_alias", { name: deviceName }), this.t("days_off_description")));
+    } else await hass.callApi!("DELETE", `config/automation/config/${id}`).catch(() => undefined);
+    this.daysOff = list;
+    // Past noon the automation has looked at tomorrow already: do as it would have for this programme.
+    if (on && new Date().getHours() >= 12) {
+      const workday = this.workday!;
+      const r = await hass.callService("workday", "check_date", { check_date: this.tomorrow() }, { entity_id: workday }, false, true);
+      if (r?.response?.[workday]?.workday === false) await this.call("switch", "turn_off", {}, { entity_id: switchId });
+    }
+  }
+
+  private tomorrow() {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  /** The switch of a programme just created, once Home Assistant has it. */
+  private async newSwitch(before: Set<string>) {
+    for (let i = 0; i < 40; i++) {
+      const p = this.remi?.programmes.find((x) => !before.has(x.switchId));
+      if (p) return p.switchId;
+      await new Promise((ok) => setTimeout(ok, 500));
+    }
+    return undefined;
   }
 
   private time(minute: number) {
@@ -212,7 +275,7 @@ export class RemiCard extends LitElement {
         <button class="open" @click=${() => this.edit(p)} aria-label=${this.t("edit", { name: p.name })}>
           <span class="pface">${this.mini(p.face)}</span>
           <span class="ptime">${this.time(p.minute)}</span>
-          <span class="pname">${p.name}<span class="pdays">${DAYS.map((d, i) => html`<i class=${p.days.includes(d) ? "on" : ""}>${this.dayName(i, "narrow")}</i>`)}</span></span>
+          <span class="pname"><span class="pline">${p.name}${this.daysOff?.includes(p.switchId) ? html`<svg viewBox="0 0 24 24" class="i holiday" role="img" aria-label=${this.t("days_off")}><title>${this.t("days_off")}</title><path d=${mdiCalendarRemove}></path></svg>` : nothing}</span><span class="pdays">${DAYS.map((d, i) => html`<i class=${p.days.includes(d) ? "on" : ""}>${this.dayName(i, "narrow")}</i>`)}</span></span>
         </button>
         <button class="toggle" role="switch" aria-checked=${p.enabled} aria-label=${p.name} @click=${() => this.call("switch", "toggle", {}, { entity_id: p.switchId })}><i></i></button>
       </div>`))}
@@ -225,6 +288,7 @@ export class RemiCard extends LitElement {
     this.draft = p
       ? { name: p.name, minute: p.minute, days: [...p.days], face: p.face, volume: p.volume, enabled: p.enabled }
       : { name: "", minute: 7 * 60, days: ["mon", "tue", "wed", "thu", "fri"], face: "Awake", volume: 0, enabled: true };
+    this.draftSkip = !!p && !!this.daysOff?.includes(p.switchId);
     this.confirmDelete = false;
     this.updateComplete.then(() => this.renderRoot.querySelector<HTMLInputElement>(".editor input")?.focus());
   }
@@ -244,6 +308,9 @@ export class RemiCard extends LitElement {
       <div class="faces">${FACES.map((f) => html`<button aria-pressed=${d.face === f} title=${this.t(`face_${f}` as Key)} @click=${() => set({ face: f })}>${this.mini(f)}<span>${this.t(`face_${f}` as Key)}</span></button>`)}</div>
       <label class="slider"><span>${this.t("volume")}</span><b>${d.volume ? `${d.volume} %` : this.t("silent")}</b>
         <input type="range" min="0" max="100" .value=${String(d.volume)} @input=${(e: Event) => set({ volume: Number((e.target as HTMLInputElement).value) })} /></label>
+      ${this.canSkip && this.daysOff ? html`<label class="check"><input type="checkbox" .checked=${this.draftSkip}
+          @change=${(e: Event) => (this.draftSkip = (e.target as HTMLInputElement).checked)} /><span>${this.t("days_off")}
+          <span class="muted small">${this.t("days_off_hint", { sensor: this.hass!.states[this.workday!]?.attributes.friendly_name ?? this.workday! })}</span></span></label>` : nothing}
       ${p?.brightness ? html`<div class="muted small">${this.t("read_only", { pct: p.brightness })}</div>` : nothing}
       <div class="actions">
         ${p?.eventId ? html`<button class=${`btn ${this.confirmDelete ? "danger" : "icon"}`} ?disabled=${this.busy} aria-label=${this.t("delete")} @click=${() => this.deleteProgramme(p)}>
@@ -258,9 +325,15 @@ export class RemiCard extends LitElement {
   private async save(p?: Found) {
     const d = this.draft!;
     const data = { name: d.name || this.t("new_programme"), time: toHHMM(d.minute), enabled: d.enabled, repeat: toRepeat(d.days), face_define: FACE_DEFINE[d.face], volume: d.volume };
+    const r = this.remi!, before = new Set(r.programmes.map((x) => x.switchId));
+    const skip = this.canSkip && !!this.daysOff && this.draftSkip !== (!!p && this.daysOff.includes(p.switchId));
     this.busy = true;
     try {
       await (p ? this.call(DOMAIN, "update_alarm", { event_id: p.eventId, ...data }) : this.call(DOMAIN, "create_alarm", data));
+      if (skip) {
+        const sw = p?.switchId ?? (await this.newSwitch(before));
+        if (sw) await this.setDaysOff(r.device, r.deviceName, sw, this.draftSkip);
+      }
       this.editing = undefined;
     } finally { this.busy = false; }
   }
@@ -270,6 +343,8 @@ export class RemiCard extends LitElement {
     this.busy = true;
     try {
       await this.call(DOMAIN, "delete_alarm", { event_id: p.eventId });
+      const r = this.remi;
+      if (r && this.daysOff?.includes(p.switchId)) await this.setDaysOff(r.device, r.deviceName, p.switchId, false);
       this.editing = undefined;
     } finally { this.busy = false; }
   }
@@ -380,6 +455,11 @@ export class RemiCard extends LitElement {
     .open { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px; border: 0; background: none; cursor: pointer; text-align: left; min-width: 0; }
     .ptime { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 64px; }
     .pname { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
+    .pline { display: flex; align-items: center; gap: 6px; }
+    .holiday { width: 16px; height: 16px; color: var(--secondary-text-color); }
+    .check { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: 14px; cursor: pointer; }
+    .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--mc-accent); flex: none; }
+    .check > span { display: grid; gap: 2px; }
     .pdays { display: flex; gap: 3px; }
     .pdays i { font-style: normal; font-size: 11px; width: 16px; text-align: center; color: var(--secondary-text-color); opacity: 0.45; text-transform: uppercase; }
     .pdays i.on { opacity: 1; color: var(--primary-text-color); font-weight: 700; }

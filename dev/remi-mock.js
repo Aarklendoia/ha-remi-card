@@ -35,9 +35,16 @@ const alarm = (label, time, recurrence, face, volume = 0, on = true) => {
 alarm("Bedtime weekdays", "20:00", ["mon", "tue", "wed", "thu", "sun"], "Sleepy");
 alarm("Bedtime weekend", "20:30", ["fri", "sat"], "Sleepy");
 alarm("Wake-up weekdays", "06:45", ["mon", "tue", "wed", "thu", "fri"], "Semi-Awake");
-alarm("Get up weekdays", "07:00", ["mon", "tue", "wed", "thu", "fri"], "Awake", 28);
-alarm("Wake-up weekend", "07:15", ["sat", "sun"], "Semi-Awake");
-alarm("Get up weekend", "07:30", ["sat", "sun"], "Awake");
+alarm("Awake weekdays", "07:00", ["mon", "tue", "wed", "thu", "fri"], "Awake");
+alarm("Get up weekdays", "07:15", ["mon", "tue", "wed", "thu", "fri"], "Smiley", 28);
+alarm("Wake-up weekend", "07:30", ["sat", "sun"], "Semi-Awake");
+alarm("Get up weekend", "08:00", ["sat", "sun"], "Smiley");
+// A Workday sensor, and the automation the card keeps for public holidays.
+states["binary_sensor.workday_sensor"] = { entity_id: "binary_sensor.workday_sensor", state: "on", attributes: { friendly_name: "Workday Sensor" }, last_changed: "" };
+entities["binary_sensor.workday_sensor"] = { entity_id: "binary_sensor.workday_sensor", platform: "workday" };
+const automations = (window.automations = {
+  remi_card_days_off_remi: { variables: { programmes: [`switch.${P}_get_up_weekdays`] }, actions: [{ target: { entity_id: "binary_sensor.workday_sensor" } }] },
+});
 alarm("Nap", "13:30", ["wed"], "Sleepy", 0, false);
 
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -47,8 +54,18 @@ const calls = (window.calls = []);
 const hass = {
   states, entities, devices, themes: { darkMode: q.has("dark") }, locale: { language: q.get("lang") ?? "en" }, user: { is_admin: true },
   formatEntityState: (e, s = e.state) => (e.attributes.unit_of_measurement ? `${s} ${e.attributes.unit_of_measurement}` : s),
-  async callService(domain, service, data, target) {
+  async callApi(method, path, data) {
+    calls.push([method, path, data]);
+    const id = path.split("/").pop();
+    if (method === "POST") automations[id] = data;
+    if (method === "DELETE") delete automations[id];
+    if (method === "GET" && !automations[id]) throw { status_code: 404 };
+    return automations[id];
+  },
+  async callService(domain, service, data, target, _notify, returnResponse) {
     calls.push([domain, service, data, target]);
+    // A day off on Christmas Day.
+    if (service === "check_date") return { response: { [target.entity_id]: { workday: !data.check_date.endsWith("-12-25") } } };
     const id = target?.entity_id;
     if (service === "toggle") states[id] = { ...states[id], state: states[id].state === "on" ? "off" : "on" };
     if (service === "set_value") states[id] = { ...states[id], state: String(data.value) };
