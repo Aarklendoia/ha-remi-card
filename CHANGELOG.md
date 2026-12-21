@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.1](https://github.com/Aarklendoia/ha-remi-card/compare/v2.3.0...v2.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* softer face colours ([#17](https://github.com/Aarklendoia/ha-remi-card/issues/17)) ([0668720](https://github.com/Aarklendoia/ha-remi-card/commit/06687208cc35fce5a6d5588f1738eb4cebf00f02))
+
 ## [2.3.0](https://github.com/Aarklendoia/ha-remi-card/compare/v2.2.0...v2.3.0) (2026-12-17)
 
 
