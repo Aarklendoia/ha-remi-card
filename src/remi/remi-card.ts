@@ -27,7 +27,7 @@ const BODY = { yellow: "#f6c744", blue: "#2ab3c4", grey: "#9ea7ad", red: "#e8545
 /** A colour per face, for the week and the face buttons. */
 /** The features of a face drawn on a coloured disc. */
 const INK = "#1a1a1a";
-const FACE_COLOR: Record<Face, string> = { Sleepy: "#7c4dff", "Semi-Awake": "#ff6d00", Awake: "#ffc400", Smiley: "#00c853", Off: "#90a4ae" };
+const FACE_COLOR: Record<Face, string> = { Sleepy: "#5ea3e8", "Semi-Awake": "#f7931e", Awake: "#f5c542", Smiley: "#2fb38a", Off: "#9aa5b1" };
 
 /** A programme as Home Assistant shows it: its switch, its time entity and the alarm's id. */
 interface Found extends Programme { switchId: string; timeId?: string; eventId?: string; brightness: number }
